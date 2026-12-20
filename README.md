@@ -5,8 +5,8 @@ media, render, change billing, or automatically start jobs. Private Blender asse
 stay out of the repository. The existing offline Blender queue is separate.
 
 1. In the [Vast API Keys console](https://cloud.vast.ai/manage-keys/), create a
-   scoped key for listing your instances. Do not grant create, delete, or billing
-   access. See the [Vast API key guide](https://docs.vast.ai/guides/reference/api-keys).
+   scoped key for listing your instances. Vast defaults new keys to full account
+   access: do not use that default. Do not grant create, delete, or billing access. See the [Vast API key guide](https://docs.vast.ai/guides/reference/api-keys).
 2. In the **private render-automation GitHub repository**, open **Settings →
    Secrets and variables → Actions → New repository secret**. Name it
    `VAST_API_KEY` and paste only the key into **Secret**. Do not paste it in chat,
@@ -39,7 +39,11 @@ Before connecting the paid workflow:
   launch credential, and a cleanup credential restricted to that isolated
   account. Review account auto-recharge. Do not use the read-only key for mutations.
 - Use a separate protected GitHub environment with manual review and a single
-  concurrency slot. Approve the exact quote recorded in a short-lived manifest
+  concurrency slot, but first confirm the plan actually supports Required
+  Reviewers for a **private** repository. On Free, Pro, and Team, GitHub documents
+  this control as public-repo-only. Keep this repo private; if a paid execution
+  gate cannot be enforced independently, do not add a paid credential or deploy
+  a paid workflow. Approve the exact quote recorded in a short-lived manifest
   before launch. No fallback offer, auto-retry of creates, external triggers,
   or protected-branch bypass.
 - Before create, durably reserve a deterministic, unique ownership label for that
