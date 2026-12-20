@@ -9,7 +9,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-URL = "https://console.vast.ai/api/v1/instances?" + urllib.parse.urlencode(
+URL = "https://console.vast.ai/api/v1/instances/?" + urllib.parse.urlencode(
     {"limit": 1, "select_cols": '["id"]'}
 )
 LIMIT = 65_536
