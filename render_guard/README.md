@@ -1,30 +1,32 @@
-# Apollo on Vast • one paid worker at a time
+# Apollo 13 • one five-second pilot on Vast
 
-This branch provides a build recipe, Blender worker, read-only account audit and tested control modules. It has no paid launcher, no keys and no scheduled service. Keep the current runner disabled for retries until the prebuilt image and an independently scheduled cleanup path have been verified. Do not deploy the older pilot-guard.js as the scheduler for this branch.
+## Use the retained image
 
-## Prove the image before spending
+Use this exact Linux amd64 image. Never copy its Blender binary into a stock instance. Job inputs and access keys stay outside the image and repository.
 
-From the repository root on an ordinary Linux amd64 machine with Docker. Supply a reviewed Ubuntu 24.04 base digest and the absolute path to the extracted original pilot directory. Never add the kit to the build context.
-
-```sh
-set -eu
-: "${BASE:?Set BASE to ubuntu:24.04@sha256 plus its approved digest}"
-: "${PILOT_DIR:?Point to the private pilot directory}"
-printf '%s\n' "$BASE" | grep -Eq '^ubuntu:24\.04@sha256:[0-9a-f]{64}$'
-docker build --platform linux/amd64 --build-arg BASE="$BASE" -t apollo-worker:4.3.2 render_guard
-docker run --rm --network none --mount "type=bind,src=$PILOT_DIR,dst=/input,readonly" \
-  apollo-worker:4.3.2 /input/AP-V8-DIAG-FUEL-R5.blend --python-exit-code 1 \
-  --python /opt/job/apollo_worker.py -- --mode preflight
+```text
+ghcr.io/ranlialwayswins-droid/blender-render-runner/apollo-runtime-r5-d956615b@sha256:112bc02579dfd1943f2c9eeb99922dcea8fe960db18513ea4bdc0b3fb5b097df
 ```
 
-Require BLENDER_RUNTIME_OK at build and APOLLO_PREFLIGHT from the second command. Verify 120 samples, CAM_Hero and CLEAN. Freeze the successfully tested image by registry digest. Entrypoint mode on Vast uses `runtype: "args"` and an argument array. SSH and Jupyter replace the entrypoint. This image expects local files. Connect Dot’s verified outbound transfer bootstrap before Blender via a dedicated wrapper or staging volume. Use the installed /opt/blender/blender. Remove runtime install and download steps. Never pass tokens in arguments. Retest the final wrapper and its image digest. A successful check of an archive alone cannot prove an image starts.
+[Build and independent pull results](https://github.com/ranlialwayswins-droid/blender-render-runner/actions/runs/50714783466) · [Private image](https://github.com/users/ranlialwayswins-droid/packages/container/package/blender-render-runner%2Fapollo-runtime-r5-d956615b) · [Read-only account snapshot](https://github.com/ranlialwayswins-droid/blender-render-runner/actions/runs/50701425594/job/156493120416)
 
-## Use the same five-second allocation
+The build and the fresh pull on a second GitHub host both passed on 20 December 2026. Vast access is a separate check. The build uses Dockerfile.vast and Blender 4.3.2. The network-disabled Cycles test uses a synthetic factory scene on CPU. The real Apollo preflight runs separately. A GPU frame still requires the protected operator. The older Ubuntu Dockerfile is for separate development only.
 
-1. Before creating, run a round trip with disposable data through the real transfer path and verify destination bytes. Make signed capabilities object-specific and short-lived. Ensure controller and worker accept the same storage hosts. Limit retries, disk and bytes in the transfer layer. Never expose provider credentials inside the GPU container.
-2. Use the approved 4090 and original file hash. Within that one allocation, substitute `--mode proof --frame 60 --output /work/frames --deadline-utc EPOCH_SECONDS` for the preflight argument. Confirm a real OptiX device, valid PNG and verified return. Abort immediately on failure. No waits on a GPU for a human review.
-3. Only if remaining time and budget suffice, reuse the same output directory with `--mode clip --first 1 --last 120 --resume --output /work/frames --deadline-utc EPOCH_SECONDS`. Use a worker cutoff earlier than destruction. Keep a single Blender process for the range. Preserve .checks sidecars with every uploaded PNG. Missing or invalid proof blocks resume. Do not feed an old timing file into an empty output directory.
-4. Stream checkpoints to private storage. Verify hashes and contiguous frames on the receiver. Destroy after verified return, on failure, or at the deadline even if uploads are incomplete. Do encoding on the CPU after release. Copy only the numbered PNGs into an empty delivery folder. Run `python3 tools/verify_apollo_pilot.py DELIVERY --output result.mp4` with Pillow, ffmpeg and ffprobe available. Review the decoded picture as well. This source has no external image maps. Test a packed-texture shot before scaling.
+## Handoff to the existing authenticated controller
+
+1. Use a restricted registry reader with access to this private package only. Supply registry login through the provider's protected image_login field. Never send the GitHub build token to Vast. Keep credentials out of shell arguments, job definitions, logs and source. Check the [Vast API](https://docs.vast.ai/api-reference/instances/create-instance) and [GitHub package permissions](https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages).
+2. On the controller's Docker host with that registry identity, run the following non-billable checks from the repository root. The second command pulls the exact digest and mounts the real R5 blend read-only. Require a passing result with that source before renting. Missing read access means hold.
+
+```sh
+node render_guard/release.mjs
+node render_guard/release.mjs "$PILOT_DIR/AP-V8-DIAG-FUEL-R5.blend"
+```
+
+3. Use the same single attempt across all operators. Refresh inventory and reserve a single job in a shared durable ledger. Do not reuse an earlier lease or create a second attempt if another operator has already claimed this job. Confirm a new object-scoped return path including a PNG receipt for frame 60. Require real transfer checks, a qualified offer and a working independent destroy timer. Supply the controller's protected callbacks to quoteForPilot and submitPilot in release.mjs. It has no provider credential or standalone purchase endpoint. Never set evidence flags just to pass admission.
+4. Use the retained image with Vast Entrypoint mode (`runtype=args`). The image uses /usr/bin/env and takes an argv array. Stage the checked kit plus pilot.py through the existing private transfer path. The wrapper should import pilot and call `pilot.run(source, output, release_epoch, return_proof)`. Use a fresh output directory, a fixed absolute lease expiry in Unix seconds and a bounded proof receiver that returns the remote SHA-256. Blender and the checked worker are already installed at /opt/blender/blender and /opt/job/apollo_worker.py. Avoid any runtime installation, SSH setup or fallback image.
+5. The pilot checks the real scene, renders frame 60 on one OptiX RTX 4090 and waits for acknowledgement. It reuses that frame for the 120-frame clip if the time estimate fits. The wrapper must return verified outputs and call the independent cleanup service on every terminal result, including exceptions. Verify destruction and posted costs separately. Never pay to wait for a manual review.
+
+The single US$1 plan allows at most 30 minutes including startup, 2 extra minutes of financial reserve for removal, US$0.50/h including the selected disk, 8 GB down, 2 GB up and US$0.05/GB in each direction. At those ceilings, 25% margin and upward rounding produce a 96-cent reservation. Enforce transfer limits in the adapter. The 10-second initial frame allowance is a planning assumption. An external delay or uncontrolled transfer can exceed this estimate. No automated second purchase is authorized.
 
 ## Run the checks
 
