@@ -16,7 +16,7 @@ const field=(str,permission,deadline)=>{
 };
 export function makeVastRequest({
  offerId,label,diskGb,deadline,bootstrap,bootstrapSha,expectedBootstrapSha,readKit,writeMovie,
- proofUpload,proofShaEndpoint,proofEndpointExpected
+ proofUpload,proofShaEndpoint,proofEndpointExpected,proofReceipt,reportEndpoint,reportEndpointExpected,reportReceipt
 }, now=Date.now()) {
  check(Number.isSafeInteger(offerId)&&offerId>0&&/^vast-pilot-[a-f0-9]{32}$/.test(label),"Invalid offer or label");
  check(Number.isSafeInteger(diskGb)&&diskGb>=25&&diskGb<=50,"Wrong disk budget");
@@ -24,13 +24,15 @@ export function makeVastRequest({
  check(typeof bootstrap==="string"&&Buffer.byteLength(bootstrap)<=40000&&/^[a-f0-9]{64}$/.test(bootstrapSha)&&
    bootstrapSha===expectedBootstrapSha&&sha(bootstrap)===expectedBootstrapSha,"Bootstrap is not the independently tested version");
  check(typeof proofShaEndpoint==="string"&&proofShaEndpoint===proofEndpointExpected,"No approved independent proof verifier");
- const p=new URL(proofShaEndpoint);
- check(p.protocol==="https:"&&!p.username&&!p.password&&!p.hash&&!p.search&&!p.port,"Invalid proof return endpoint");
+ check(typeof reportEndpoint==="string"&&reportEndpoint===reportEndpointExpected,"No approved status receiver");
+ const [p,status]=[proofShaEndpoint,reportEndpoint].map(x=>new URL(x));
+ for(const u of [p,status])check(u.protocol==="https:"&&!u.username&&!u.password&&!u.hash&&!u.search&&!u.port,"Invalid receipt endpoint");
+ for(const credential of [proofReceipt,reportReceipt])check(typeof credential==="string"&&/^[A-Za-z0-9_-]{32,128}$/.test(credential),"Missing scoped receipt credential");
  const kit=field(readKit,"r",deadline), movie=field(writeMovie,"w",deadline), proof=field(proofUpload,"w",deadline);
  check(movie!==proof&&new URL(movie).pathname!==new URL(proof).pathname,"Proof and movie must be separate");
  return {offerId, payload:{
     image:IMAGE, label, disk:diskGb, runtype:"args",
     args:["/usr/bin/python3","-I","-B","-c",bootstrap],
-    env:{APOLLO_INPUT:kit,APOLLO_MOVIE:movie,APOLLO_PROOF:proof,APOLLO_PROOF_VERIFY:p.href,APOLLO_RELEASE_EPOCH:String(Math.floor(deadline/1000))}
+    env:{APOLLO_INPUT:kit,APOLLO_MOVIE:movie,APOLLO_PROOF:proof,APOLLO_PROOF_VERIFY:p.href,APOLLO_PROOF_RECEIPT:proofReceipt,APOLLO_REPORT:status.href,APOLLO_REPORT_RECEIPT:reportReceipt,APOLLO_RELEASE_EPOCH:String(Math.floor(deadline/1000))}
  }};
 }
