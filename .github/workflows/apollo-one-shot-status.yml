@@ -1,0 +1,37 @@
+name: Read current Apollo GPU state
+on:
+  push:
+    branches: ['dot/blender-runtime-software-only']
+    paths: ['.github/workflows/apollo-one-shot-status.yml']
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Read exact existing Vast instance without modifying it
+        env:
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json,os,urllib.request,urllib.error
+          ident=67065789
+          r=urllib.request.Request(f"https://console.vast.ai/api/v0/instances/{ident}",
+              headers={"Authorization":"Bearer "+os.environ["VAST_API_KEY"],"Accept":"application/json"})
+          try:
+              with urllib.request.urlopen(r,timeout=8) as q:
+                  x=json.load(q).get("instances") or {}
+          except urllib.error.HTTPError as e:
+              print("EXACT_VAST_READ_HTTP",e.code)
+              raise SystemExit(0)
+          if x.get("id")!=ident:
+              print("EXACT_VAST_READ_UNCONFIRMED")
+              raise SystemExit(0)
+          status=x.get("actual_status")
+          safe={"running","loading","created","connecting","starting","exited","stopped","offline","unknown","unloaded","initializing"}
+          msg=(x.get("status_msg") or "").lower()
+          hint=next((k for k in ["unauthorized","no such image","pulling","downloading","cuda","disk","container exited"] if k in msg),"none")
+          print("EXACT_VAST_STATE",status if status in safe else "other",hint)
+          PY
