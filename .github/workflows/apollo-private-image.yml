@@ -1,0 +1,95 @@
+name: Qualify and retain the Apollo runtime
+on:
+  push:
+    branches: ["safety/vast-render-guard-20261220"]
+    paths: [".github/workflows/apollo-private-image.yml"]
+permissions: {}
+concurrency:
+  group: apollo-private-runtime
+  cancel-in-progress: false
+jobs:
+  image:
+    if: github.event.repository.private && github.event.head_commit.message == 'Qualify and retain the private Blender 4.3.2 image once'
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NAME: ghcr.io/ranlialwayswins-droid/blender-render-runner/apollo-runtime-r5-d956615b
+    outputs:
+      ref: ${{ steps.retain.outputs.IMAGE_REF }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: render_guard
+      - name: Build from the approved runtime and worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd render_guard
+          echo 'd1b7b5f7eb882bb09dc7f1c4cee54d16ff0032c6269d3293982263d6a15b0c2f  Dockerfile.vast' | sha256sum -c -
+          echo '530a6485814d5cde0d333714dc3bf6bdca72e0e94713571d262139c278d1a864  apollo_worker.py' | sha256sum -c -
+          mkdir "$RUNNER_TEMP/context"
+          cp Dockerfile.vast apollo_worker.py "$RUNNER_TEMP/context/"
+          cd "$RUNNER_TEMP/context"
+          docker build --platform linux/amd64 -f Dockerfile.vast --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$NAME:$GITHUB_SHA" .
+      - name: Exercise Cycles on the factory cube without network or GPU
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none "$NAME:$GITHUB_SHA" /opt/blender/blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python-expr '
+          import bpy,runpy,hashlib,os
+          w=runpy.run_path("/opt/job/apollo_worker.py")
+          if bpy.app.version!=w["VERSION"] or len(w["TIMES"])!=120: raise RuntimeError("wrong runtime")
+          s=bpy.context.scene
+          s.render.engine="CYCLES"
+          s.cycles.device="CPU"
+          s.cycles.samples=1
+          s.cycles.use_denoising=False
+          s.render.resolution_x=s.render.resolution_y=48
+          s.render.resolution_percentage=100
+          s.render.filepath="/tmp/fixture.png"
+          rc=bpy.ops.render.render(write_still=True)
+          if rc!={"FINISHED"} or os.stat(s.render.filepath).st_size<100: raise RuntimeError("fixture failed")
+          print("BLENDER_CYCLES_OFFLINE_OK",bpy.app.version_string)
+          ' | tee "$RUNNER_TEMP/check"
+          grep -Fx 'BLENDER_CYCLES_OFFLINE_OK 4.3.2' "$RUNNER_TEMP/check"
+      - name: Retain private runtime by digest
+        id: retain
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$NAME:$GITHUB_SHA"
+          ref="$(docker image inspect --format '{{index .RepoDigests 0}}' "$NAME:$GITHUB_SHA")"
+          [[ "$ref" == "$NAME"@sha256:* ]]
+          [[ "$ref" =~ @sha256:[0-9a-f]{64}$ ]]
+          printf 'IMAGE_REF=%s\n' "$ref" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+  verify:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      packages: read
+    steps:
+      - name: Pull exact digest on a new machine and start with network disabled
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_REF: ${{ needs.image.outputs.ref }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker pull "$IMAGE_REF"
+          docker run --network none --rm "$IMAGE_REF" | grep -Fx '4.3.2'
+          echo 'PRIVATE_RUNTIME_PULL_OK'
