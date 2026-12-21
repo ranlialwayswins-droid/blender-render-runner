@@ -1,0 +1,22 @@
+name: Verify anonymous pull of pinned Blender runtime
+on:
+  push:
+    branches: ['dot/blender-runtime-software-only']
+    paths: ['.github/workflows/blender-runtime-anonymous-proof.yml']
+permissions: {}
+jobs:
+  pull:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Pull from a clean runner without GitHub credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          image='ghcr.io/ranlialwayswins-droid/blender-runtime-4-3-2@sha256:4f2ef5562fd78a7d45dc3a4e6eb50113411d353e7f1997f8d58a6061c64e27b6'
+          docker pull --platform linux/amd64 "$image"
+          docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx "$image"
+          docker run --rm --network none "$image" /opt/blender/blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python-expr 'import bpy; assert bpy.app.version==(4,3,2); print("ANONYMOUS_PINNED_BLENDER_OK")' | tee /tmp/blender-proof.log
+          grep -Fx ANONYMOUS_PINNED_BLENDER_OK /tmp/blender-proof.log
