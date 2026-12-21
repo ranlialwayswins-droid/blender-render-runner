@@ -2,16 +2,13 @@ name: Vast.ai connection check
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/vast-connection.yml']
 
 permissions:
   contents: read
 
 jobs:
   check:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name == 'push' && github.event.head_commit.message == 'Check live Vast inventory without changes'
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -22,88 +19,4 @@ jobs:
       - name: Check read-only authentication
         env:
           VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
-        run: |
-          python3 -I - <<'PY'
-          """Manually invoked, no-spend Vast API authentication check."""
-          from __future__ import annotations
-          
-          import http.client
-          import json
-          import os
-          import re
-          import urllib.error
-          import urllib.parse
-          import urllib.request
-          
-          URL = "https://console.vast.ai/api/v1/instances/?" + urllib.parse.urlencode(
-              {"limit": 25, "select_cols": '["id","actual_status"]'}
-          )
-          LIMIT = 65_536
-          
-          
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self, req, fp, code, msg, headers, newurl):
-                  return None
-          
-          
-          def main() -> int:
-              key = os.environ.get("VAST_API_KEY", "")
-              if not key:
-                  print("Missing GitHub Actions secret VAST_API_KEY.")
-                  return 2
-              if not re.fullmatch(r"[!-~]{1,4096}", key):
-                  print("Malformed key. Save the bare key without spaces or line breaks.")
-                  return 2
-              request = urllib.request.Request(
-                  URL, method="GET", headers={"Authorization": f"Bearer {key}", "Accept": "application/json"}
-              )
-              # No proxy is needed on the GitHub-hosted runner. Do not honor proxy variables.
-              opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-              try:
-                  with opener.open(request, timeout=15) as response:
-                      if response.status != 200:
-                          print("Unexpected HTTP status from Vast.")
-                          return 3
-                      raw = response.read(LIMIT + 1)
-                  if len(raw) > LIMIT:
-                      raise ValueError
-                  data = json.loads(raw)
-                  if not isinstance(data, dict) or data.get("success") is not True:
-                      raise ValueError
-                  rows = data.get("instances")
-                  if not isinstance(rows, list) or len(rows) > 25 or any(
-                      not isinstance(row, dict) or type(row.get("id")) is not int for row in rows
-                  ):
-                      raise ValueError
-              except urllib.error.HTTPError as error:
-                  # Never show provider-supplied body, headers, or exception strings.
-                  if error.code in {401, 403}:
-                      print("Vast denied authentication or instance-list permission.")
-                  elif 300 <= error.code < 400:
-                      print("Vast or an intermediary redirected this request. Not followed.")
-                  elif error.code == 429:
-                      print("Vast rate-limited the check. Run it again later.")
-                  else:
-                      print("Vast did not return a successful instance list.")
-                  return 3
-              except (OSError, ValueError, http.client.HTTPException):
-                  print("Failed to receive or validate a Vast instance-list response.")
-                  return 3
-              total = data.get("total_instances")
-              if type(total) is not int or total != len(rows):
-                  print("Vast inventory incomplete; no conclusion about idle GPUs.")
-                  return 3
-              from collections import Counter
-              safe_states = {"running", "loading", "creating", "starting", "stopped", "exited", "offline", "paused", "unknown"}
-              statuses = Counter()
-              for row in rows:
-                  state = row.get("actual_status")
-                  statuses[state if isinstance(state, str) and state in safe_states else "unknown"] += 1
-              print(f"Vast inventory verified: total={total}; statuses={dict(sorted(statuses.items()))}.")
-              print("No rental, upload, or account change performed.")
-              return 0
-          
-          
-          if __name__ == "__main__":
-              raise SystemExit(main())
-          PY
+        run: python3 -I vast_connection.py
