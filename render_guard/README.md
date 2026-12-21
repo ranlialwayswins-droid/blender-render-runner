@@ -26,7 +26,23 @@ node render_guard/release.mjs "$PILOT_DIR/AP-V8-DIAG-FUEL-R5.blend"
 4. Use the retained image with Vast Entrypoint mode (`runtype=args`). The image uses /usr/bin/env and takes an argv array. Stage the checked kit plus pilot.py through the existing private transfer path. The wrapper should import pilot and call `pilot.run(source, output, release_epoch, return_proof)`. Use a fresh output directory, a fixed absolute lease expiry in Unix seconds and a bounded proof receiver that returns the remote SHA-256. Blender and the checked worker are already installed at /opt/blender/blender and /opt/job/apollo_worker.py. Avoid any runtime installation, SSH setup or fallback image.
 5. The pilot checks the real scene, renders frame 60 on one OptiX RTX 4090 and waits for acknowledgement. It reuses that frame for the 120-frame clip if the time estimate fits. The wrapper must return verified outputs and call the independent cleanup service on every terminal result, including exceptions. Verify destruction and posted costs separately. Never pay to wait for a manual review.
 
-The single US$1 plan allows at most 30 minutes including startup, 2 extra minutes of financial reserve for removal, US$0.50/h including the selected disk, 8 GB down, 2 GB up and US$0.05/GB in each direction. At those ceilings, 25% margin and upward rounding produce a 96-cent reservation. Enforce transfer limits in the adapter. The 10-second initial frame allowance is a planning assumption. An external delay or uncontrolled transfer can exceed this estimate. No automated second purchase is authorized.
+## Budget for each run
+
+The controller must read a fresh approval for each run. The image and the runner carry no default dollar amount. The US$1 approval from 20 December 2026 applies only to the one pending Apollo R5 attempt. No later run inherits it. Keep actual approvals outside the repository.
+
+| Required field | Meaning |
+| --- | --- |
+| `jobKey` | Unique run ID, shared by all operators and unchanged if the same request is retried |
+| `approvalRef`, `submitRef`, `accountRef` | Trusted approval, submission and provider account references |
+| `maxJobCents` | Positive integer in US cents covering the whole run |
+| `maxUsdPerHour` | Highest approved hourly price including selected storage |
+| `maxUsdPerGb` | Highest approved rate in either transfer direction |
+
+Use `quoteForPilot(quote, approval)` before arming. Show the estimated reserve and the approved maximum side by side. The estimate uses up to 30 minutes including startup, two additional minutes for cleanup, 8 GB down, 2 GB up and a 25% margin. At US$0.50/h and US$0.05/GB it reserves 96 cents. A 95-cent run is rejected. A larger budget does not change the quote, extend the timeout or authorize another purchase.
+
+A missing or invalid budget, a price above a rate ceiling or insufficient funds blocks the request before purchase. The handoff hash binds the amount, rates and run identity. A changed approval needs a new proof. Keep the campaign cap and shared job ledger in force across runs. The previous timer or receipt cannot authorize a second rental. Transfer limits and independent cleanup must be enforced by the protected controller. Billing delays can exceed the estimate.
+
+The retained image uses `/usr/bin/env` as its entrypoint. The separate launch contract on main currently expects bare `--preflight` and `--render` arguments. Do not send those alone to this image. Verify the same complete command and transfer wrapper on an isolated machine before a paid launch.
 
 ## Run the checks
 
