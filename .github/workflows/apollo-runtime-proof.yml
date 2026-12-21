@@ -1,0 +1,22 @@
+name: Verify Blender runtime image once
+on:
+  push:
+    paths:
+      - tooling/apollo-runtime/Dockerfile
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Run one offline Blender image check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build pinned runtime, no publishing
+        run: docker build --platform linux/amd64 --tag apollo-runtime-proof:4.3.2 tooling/apollo-runtime
+      - name: Prove Blender starts with network disabled and no GPU
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --entrypoint /bin/bash apollo-runtime-proof:4.3.2 -c 'set -eu; /opt/apollo/blender-4.3.2-linux-x64/blender --version; /opt/apollo/blender-4.3.2-linux-x64/blender -b --disable-autoexec --python-expr "import bpy; assert bpy.app.version == (4,3,2); print(\"APOLLO_IMAGE_HEADLESS_START_PASSED\")"'
