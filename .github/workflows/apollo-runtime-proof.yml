@@ -1,14 +1,10 @@
 name: Verify Blender runtime image once
 on:
-  push:
-    paths:
-      - tooling/apollo-runtime/Dockerfile
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   qualify:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Run one offline Blender image check'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
