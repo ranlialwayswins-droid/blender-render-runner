@@ -1,0 +1,752 @@
+{
+  "version": 1,
+  "series": "Space at the Limit",
+  "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "engine": "CYCLES",
+    "samples": 1024,
+    "colour": "Preserve the native transform, look and exposure.",
+    "graphics": "Clean plates only. Use the saved graphics and overlays as separate editorial elements."
+  },
+  "jobs": [
+    {
+      "id": "AP-V8-DIAG-BAY",
+      "episode": "Apollo 13",
+      "subject": "Oxygen bay",
+      "native": "AP-V8-DIAG-BAY-R5.blend",
+      "rebuild_from": "AP-V8-DIAG-BAY.blend",
+      "input_sha256": "bbae7b8002b0945a3e6afe24e5ec31967469ca04b46a4523adf79d63b4bb5892",
+      "scene": "AP-V8-DIAG-BAY",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Wide"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 165,
+      "frames": 120,
+      "fps": 24,
+      "packed_images": 2,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-DIAG-FUEL",
+      "episode": "Apollo 13",
+      "subject": "Fuel cell",
+      "native": "AP-V8-DIAG-FUEL-R5.blend",
+      "sha256": "2b260448a46edc192c59064adb697424bdfaa8c7b19ea4554d29e7a9f60a012e",
+      "scene": "AP-V8-DIAG-FUEL",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Hero"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 165,
+      "frames": 120,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending.",
+      "note": "Match the existing OptiX pilot. Procedural finishes only."
+    },
+    {
+      "id": "AP-V8-DIAG-SUPPLY",
+      "episode": "Apollo 13",
+      "subject": "Oxygen failure and power consequence",
+      "native": "AP-V8-DIAG-SUPPLY-R5.blend",
+      "rebuild_from": "anim17_apollo_oxygen_failure_v02_20261220.blend",
+      "input_sha256": "5cb7fe177a48cf4382f63e4adc8bdca84e863196245ae2dbea7527987a337b51",
+      "scene": "AP-O2-PILOT-R1",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_main"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 375,
+      "frames": 288,
+      "fps": 24,
+      "packed_images": 2,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-LIFEBOAT-CONTEXT",
+      "episode": "Apollo 13",
+      "subject": "Lifeboat context",
+      "native": "AP-V8-LIFEBOAT-CONTEXT-R5.blend",
+      "sha256": "77e95b64da54a052de3f752c08df0b2a8fa75b8e860136a235a63dbcf5e2b810",
+      "scene": "AP-V8-LIFEBOAT-CONTEXT",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Hero"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 7,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-LIFEBOAT-RESERVES",
+      "episode": "Apollo 13",
+      "subject": "Preserved entry reserves",
+      "native": "AP-V8-LIFEBOAT-RESERVES-R5.blend",
+      "sha256": "83dab843ee1805153af38bd7cbb7037317b4f834e12b1b045ef8a3c689c715fe",
+      "scene": "AP-V8-LIFEBOAT-RESERVES",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Hero"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 7,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-FREE-RETURN",
+      "episode": "Apollo 13",
+      "subject": "Free-return context",
+      "native": "AP-V8-FREE-RETURN-R5.blend",
+      "rebuild_from": "AP-V8-FREE-RETURN-3D-R1.blend",
+      "input_sha256": "9634ba1407a3462b9a3063c9a13ecd6d72857ffc75e213d0398bf28f7826dbd4",
+      "scene": "AP-V8-FREE-RETURN-3D-R1",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Return"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 225,
+      "frames": 168,
+      "fps": 24,
+      "packed_images": 11,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-PC2",
+      "episode": "Apollo 13",
+      "subject": "Course-correction context",
+      "native": "AP-V8-PC2-R5.blend",
+      "rebuild_from": "AP-V8-PC2-3D-R1.blend",
+      "input_sha256": "31ee8423614839b27e296a9daa4741c32b1307f1005ef827495f87a1486e4161",
+      "scene": "AP-V8-PC2-3D-R1",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Return"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 225,
+      "frames": 168,
+      "fps": 24,
+      "packed_images": 11,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-MAILBOX-PARTS",
+      "episode": "Apollo 13",
+      "subject": "Adapter components",
+      "native": "AP-V8-MAILBOX-PARTS-R5.blend",
+      "sha256": "e541700d0dc0956abdc25246111198ef89cc7bcb46ae4e090bb6581ae4e72c44",
+      "scene": "AP-V8-MAILBOX-PARTS",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Hero"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-MAILBOX-CONNECTION",
+      "episode": "Apollo 13",
+      "subject": "Adapter connection",
+      "native": "AP-V8-MAILBOX-CONNECTION-R5.blend",
+      "sha256": "e57b416bf3d0e67a43478204fd43574d09f6845d48e9c3089a45b48e27dcd535",
+      "scene": "AP-V8-MAILBOX-CONNECTION",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Hero"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-MAILBOX-FLOW",
+      "episode": "Apollo 13",
+      "subject": "Adapter flow",
+      "native": "AP-V8-MAILBOX-FLOW-R5.blend",
+      "sha256": "6dfb387954718f078b7934be33cd7e1466cc19faf191f274b380e032e2dfb2a2",
+      "scene": "AP-V8-MAILBOX-FLOW",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Hero"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "AP-V8-ENTRY",
+      "episode": "Apollo 13",
+      "subject": "Command-module entry",
+      "native": "AP-V8-ENTRY-R5.blend",
+      "rebuild_from": "AP-V8-ENTRY.blend",
+      "input_sha256": "004eb709caa8184053e635696f6a2d21f9c5e09ed60d7511f15be263c6122e6d",
+      "scene": "AP-V8-ENTRY",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Hero"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 315,
+      "frames": 240,
+      "fps": 24,
+      "packed_images": 3,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "ISS-V8-OVERVIEW",
+      "episode": "ISS",
+      "subject": "Station hardware",
+      "native": "ISS-V8-OVERVIEW-R5.blend",
+      "rebuild_from": "ISS-V8-OVERVIEW-R2.blend",
+      "input_sha256": "a039742df76b47bf8efc953b4e258aa15c2d7d69922d7c5b237dd4d235a6c670",
+      "scene": "ISS-V8-OVERVIEW__PICTURE",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Station / medium hardware track"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 26,
+      "iss_slot_faces": 10660,
+      "review": "Visual proof pending.",
+      "helper_faces": 2
+    },
+    {
+      "id": "ISS-V8-HEAT-REJECTION",
+      "episode": "ISS",
+      "subject": "Heat rejection",
+      "native": "ISS-V8-HEAT-REJECTION-R5.blend",
+      "sha256": "2adca0b552b08c4c1260e69dddc501271c1f56514505e0b5272fa69ab11cab51",
+      "scene": "ISS-V8-HEAT-REJECTION__PICTURE",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Heat rejection / travelling camera"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "ISS-V8-BONE",
+      "episode": "ISS",
+      "subject": "Bone mechanism",
+      "native": "ISS-V8-BONE-R5.blend",
+      "sha256": "08c11b98e59b5f6f9faab2fbe31abde05cdab2819d810baba8c91c99b7c97599",
+      "scene": "ISS-V8-BONE__PICTURE",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Bone / sectional macro track"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 375,
+      "frames": 288,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "ISS-V8-FLUID-TRANSPORT",
+      "episode": "ISS",
+      "subject": "Fluid transport",
+      "native": "ISS-V8-FLUID-TRANSPORT-R5.blend",
+      "sha256": "f89f0c508d4824be04b33d14b4accd734b19ae58f70cbdeea595257157c4a0c8",
+      "scene": "ISS-V8-FLUID-TRANSPORT__PICTURE",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Transport / paired candle camera"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 375,
+      "frames": 288,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "ISS-V8-ALTERNATE-ROUTE",
+      "episode": "ISS",
+      "subject": "Alternate cooling hardware",
+      "native": "ISS-V8-ALTERNATE-ROUTE-R5.blend",
+      "sha256": "b0c6fc4e85b5bdebc91c9d833e76b59fae3b4c00b390064c7389c43880e1c116",
+      "scene": "ISS-V8-ALTERNATE-ROUTE__PICTURE",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Alternate route / native radiator comparison"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "ISS-ORBIT-CONTEXT",
+      "episode": "ISS",
+      "subject": "ISS orbit context",
+      "native": "ISS-ORBIT-CONTEXT-R5.blend",
+      "rebuild_from": "ISS-ORBIT-CONTEXT-R1.blend",
+      "input_sha256": "66be349098707c656d76772b04af1a0a714e54637fd27785fd390c8951878ba5",
+      "scene": "ISS-ORBIT-CONTEXT__PICTURE",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Camera / Earth and ISS orbit"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 315,
+      "frames": 240,
+      "fps": 24,
+      "packed_images": 28,
+      "iss_slot_faces": 10660,
+      "review": "Visual proof pending.",
+      "helper_faces": 2
+    },
+    {
+      "id": "CUR-V8-HOOK",
+      "episode": "Curiosity",
+      "subject": "Landing problem",
+      "native": "Curiosity-Landing-Four-Phases-R5.blend",
+      "sha256": "22845afeb189a2fcc360727bbd816e8dee99392e69fb14e4c036de1b52b99198",
+      "scene": "R5 | Landing continuity | 24 fps",
+      "layer": "1 RenderLayer",
+      "camera_cuts": [
+        [
+          1,
+          "R5 | 05 Opening hook"
+        ]
+      ],
+      "source_fps": 24,
+      "source_first": 577,
+      "source_last": 720,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 13,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-WHEEL-PLATFORM",
+      "episode": "Curiosity",
+      "subject": "Wheels and platform",
+      "native": "Curiosity-Landing-Four-Phases-R5.blend",
+      "sha256": "22845afeb189a2fcc360727bbd816e8dee99392e69fb14e4c036de1b52b99198",
+      "scene": "R5 | Landing continuity | 24 fps",
+      "layer": "1 RenderLayer",
+      "camera_cuts": [
+        [
+          1,
+          "R5 | 06 Suspension study"
+        ]
+      ],
+      "source_fps": 24,
+      "source_first": 721,
+      "source_last": 864,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 13,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-PARACHUTE",
+      "episode": "Curiosity",
+      "subject": "Parachute opens",
+      "native": "CUR-V8-PARACHUTE-R5.blend",
+      "rebuild_from": "CUR-V8-PARACHUTE-R2.blend",
+      "input_sha256": "cfcdaff109d853cae908842ea3b7261a6ac854113dfcde50d63f3dff226edae6",
+      "scene": "CUR-V8-PARACHUTE-R2",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Camera / parachute opening"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-COMPUTER",
+      "episode": "Curiosity",
+      "subject": "Representative computer",
+      "native": "CUR-V8-COMPUTER-R5.blend",
+      "rebuild_from": "CUR-V8-COMPUTER.blend",
+      "input_sha256": "4798fe9f88319fd8af7e5f9fb3b877d507a6b4fc0f5dd4161c45feb4bd4beb60",
+      "scene": "CUR-V8-COMPUTER",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Camera / Representative contacts to processor"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 195,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-ENTRY",
+      "episode": "Curiosity",
+      "subject": "Guided entry",
+      "native": "CUR-V8-ENTRY-R5.blend",
+      "rebuild_from": "CUR-V8-ENTRY-R3.blend",
+      "input_sha256": "cde4f009bded63356a2c6afecb7965af3a028a9c602f581e22ebdb8cdb1f3b06",
+      "scene": "CUR-V8-ENTRY",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Camera / Entry heatshield-first orientation"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 255,
+      "frames": 192,
+      "fps": 24,
+      "packed_images": 0,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-SHIELD-RADAR",
+      "episode": "Curiosity",
+      "subject": "Shield and radar",
+      "native": "CUR-V8-SHIELD-RADAR-R5.blend",
+      "rebuild_from": "CUR-V8-SHIELD-RADAR-R2.blend",
+      "input_sha256": "94c5987f010c9bae44e15b93878dcff3958f97a66823336c8ba441990be02e9e",
+      "scene": "CUR-V8-SHIELD-RADAR",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Camera / shield radar"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 225,
+      "frames": 168,
+      "fps": 24,
+      "packed_images": 5,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-BACKSHELL-DIVERT",
+      "episode": "Curiosity",
+      "subject": "Leaving the backshell",
+      "native": "CUR-V8-BACKSHELL-DIVERT-R5.blend",
+      "rebuild_from": "CUR-V8-BACKSHELL-DIVERT-R2.blend",
+      "input_sha256": "7af12a90832842c91b44b65df24f4f19f3f3820ecd390980282f245409bb0858",
+      "scene": "CUR-V8-BACKSHELL-DIVERT",
+      "layer": "ViewLayer",
+      "camera_cuts": [
+        [
+          1,
+          "Camera / backshell divert"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 255,
+      "frames": 192,
+      "fps": 24,
+      "packed_images": 5,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-LOWERING",
+      "episode": "Curiosity",
+      "subject": "Lowering",
+      "native": "Curiosity-Landing-Four-Phases-R5.blend",
+      "sha256": "22845afeb189a2fcc360727bbd816e8dee99392e69fb14e4c036de1b52b99198",
+      "scene": "R5 | Landing continuity | 24 fps",
+      "layer": "1 RenderLayer",
+      "camera_cuts": [
+        [
+          1,
+          "R5 | 01 Deployment"
+        ]
+      ],
+      "source_fps": 24,
+      "source_first": 1,
+      "source_last": 144,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 13,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-CONTACT",
+      "episode": "Curiosity",
+      "subject": "Contact",
+      "native": "Curiosity-Landing-Four-Phases-R5.blend",
+      "sha256": "22845afeb189a2fcc360727bbd816e8dee99392e69fb14e4c036de1b52b99198",
+      "scene": "R5 | Landing continuity | 24 fps",
+      "layer": "1 RenderLayer",
+      "camera_cuts": [
+        [
+          1,
+          "R5 | 02 Wheels settle"
+        ]
+      ],
+      "source_fps": 24,
+      "source_first": 145,
+      "source_last": 288,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 13,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending.",
+      "note": "Example packed-image proof at source frame 245, output frame 101."
+    },
+    {
+      "id": "CUR-V8-RELEASE",
+      "episode": "Curiosity",
+      "subject": "Release",
+      "native": "Curiosity-Landing-Four-Phases-R5.blend",
+      "sha256": "22845afeb189a2fcc360727bbd816e8dee99392e69fb14e4c036de1b52b99198",
+      "scene": "R5 | Landing continuity | 24 fps",
+      "layer": "1 RenderLayer",
+      "camera_cuts": [
+        [
+          1,
+          "R5 | 03 Rover separation"
+        ],
+        [
+          65,
+          "R5 | 03B Clearance"
+        ]
+      ],
+      "source_fps": 24,
+      "source_first": 289,
+      "source_last": 432,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 13,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-V8-FLYAWAY",
+      "episode": "Curiosity",
+      "subject": "Departure",
+      "native": "Curiosity-Landing-Four-Phases-R5.blend",
+      "sha256": "22845afeb189a2fcc360727bbd816e8dee99392e69fb14e4c036de1b52b99198",
+      "scene": "R5 | Landing continuity | 24 fps",
+      "layer": "1 RenderLayer",
+      "camera_cuts": [
+        [
+          1,
+          "R5 | 04 Clear the rover"
+        ]
+      ],
+      "source_fps": 24,
+      "source_first": 433,
+      "source_last": 576,
+      "frames": 144,
+      "fps": 24,
+      "packed_images": 13,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "CUR-EARTH-MARS-SIGNAL",
+      "episode": "Curiosity",
+      "subject": "Earth–Mars signal delay",
+      "native": "CUR-EARTH-MARS-SIGNAL-R5.blend",
+      "rebuild_from": "CUR-EARTH-MARS-SIGNAL-R1.blend",
+      "input_sha256": "63b7ff58b82c64a9bad9392ac08edccac07dd1277b40a7772ce590a1d5afae4b",
+      "scene": "CUR-EARTH-MARS-SIGNAL__PICTURE",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "Camera / signal-delay context"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 375,
+      "frames": 288,
+      "fps": 24,
+      "packed_images": 4,
+      "iss_slot_faces": 0,
+      "review": "Visual proof pending."
+    },
+    {
+      "id": "ISS-CARGO-CAPTURE",
+      "episode": "ISS",
+      "subject": "Cargo capture and berthing context",
+      "native": "ISS-CARGO-CAPTURE-R5.blend",
+      "rebuild_from": "ISS-CARGO-CAPTURE-R1.blend",
+      "input_sha256": "0eaf9d6e55c9172ccb80b9797fef14f06659952b46694e228d9e2e434dd9df89",
+      "scene": "ISS-CARGO-CAPTURE__PICTURE",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "CAM_Cargo_Capture"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 315,
+      "frames": 240,
+      "fps": 24,
+      "packed_images": 13,
+      "iss_slot_faces": 576,
+      "review": "Fixed captured pose only. No berthing or latching."
+    },
+    {
+      "id": "ISS-EVA-CONTEXT",
+      "episode": "ISS",
+      "subject": "EVA work context",
+      "native": "ISS-EVA-CONTEXT-R5.blend",
+      "rebuild_from": "ISS-EVA-CONTEXT-R1.blend",
+      "input_sha256": "fbc71ef9f8fa5860a0a839ee98d620d582d3dd6fac7d9aec990290d27d0377b4",
+      "scene": "ISS-EVA-CONTEXT__PICTURE",
+      "layer": "CLEAN",
+      "camera_cuts": [
+        [
+          1,
+          "Camera / EVA worksite context"
+        ]
+      ],
+      "source_fps": 30,
+      "source_first": 16,
+      "source_last": 255,
+      "frames": 192,
+      "fps": 24,
+      "packed_images": 29,
+      "iss_slot_faces": 10660,
+      "review": "Camera move only. Hand contact is a separate study.",
+      "helper_faces": 2
+    }
+  ]
+}
