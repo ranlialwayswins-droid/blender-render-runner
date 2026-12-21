@@ -1,0 +1,55 @@
+name: Build isolated Blender software image
+on:
+  push:
+    branches: ['dot/blender-runtime-software-only']
+    paths: ['.github/workflows/blender-runtime-software-only.yml']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Build runtime from an empty context
+        shell: bash
+        run: |
+          set -euo pipefail
+          ctx="$(mktemp -d)"
+          cat > "$ctx/Dockerfile" <<'DOCKER'
+          FROM vastai/base-image@sha256:4b789215ada41b77fdf2ff4e95d0329b8afcd1fede8a23ed35691f64e1f71d22
+          SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+          RUN set -euo pipefail; \
+              export DEBIAN_FRONTEND=noninteractive; apt-get -qq update; \
+              apt-get -qq install -y --no-install-recommends ca-certificates curl xz-utils \
+                libx11-6 libxi6 libxfixes3 libxrender1 libxxf86vm1 libxext6 libsm6 libice6 libxkbcommon0 libgl1 libglx0 ffmpeg; \
+              rm -rf /var/lib/apt/lists/*; \
+              install -d -m 0755 /opt/blender-release; cd /opt/blender-release; \
+              curl -fSs --retry 2 --connect-timeout 12 --max-time 150 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz; \
+              echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -; \
+              tar -xJf blender.tar.xz --no-same-owner; rm blender.tar.xz; \
+              /opt/blender-release/blender-4.3.2-linux-x64/blender --version
+          
+          ENV PATH="/opt/blender-release/blender-4.3.2-linux-x64:$PATH" NVIDIA_DRIVER_CAPABILITIES="compute,utility,graphics"
+          RUN set -eu; ln -s /opt/blender-release/blender-4.3.2-linux-x64 /opt/blender; \
+              ldd /opt/blender/blender > /tmp/linkage; if grep 'not found' /tmp/linkage; then exit 1; fi; rm /tmp/linkage; \
+              ffprobe -version >/dev/null; ffmpeg -version >/dev/null
+          WORKDIR /work
+          ENTRYPOINT ["/usr/bin/env"]
+          CMD ["/opt/blender/blender","-b","--factory-startup","--disable-autoexec","--python-exit-code","1","--python-expr","import bpy; print(bpy.app.version_string)"]
+          DOCKER
+          image=ghcr.io/ranlialwayswins-droid/blender-runtime-4-3-2:vanilla-v1
+          docker build --platform linux/amd64 --provenance=false --sbom=false --tag "$image" "$ctx"
+          docker run --rm --network none --entrypoint /bin/bash "$image" -euc 'test ! -e /opt/job/apollo_worker.py; test "$(find /work -mindepth 1 | wc -l)" = 0; ffprobe -version >/dev/null'
+          docker run --rm --network none "$image" /opt/blender/blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python-expr 'import bpy; assert bpy.app.version == (4,3,2); s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.samples=1; s.render.resolution_x=64; s.render.resolution_y=64; bpy.ops.render.render(); print("BLENDER_SMOKE_OK")' | tee /tmp/blender-runtime-smoke.log
+          grep -Fx BLENDER_SMOKE_OK /tmp/blender-runtime-smoke.log
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG" "$ctx"' EXIT
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          unset REGISTRY_TOKEN
+          docker push "$image"
+          docker image rm "$image"
+          docker pull "$image"
+          docker image inspect --format '{{index .RepoDigests 0}}' "$image" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
