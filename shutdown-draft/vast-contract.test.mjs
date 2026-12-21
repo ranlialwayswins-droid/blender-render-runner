@@ -6,7 +6,7 @@ const row={id:34,label,start_date:100.1};
 const b={provider:"vast.ai",id:34,label,providerStart:100.1,accountRef:"account-1",
  leaseKey:"one-apollo",approvalRef:"approval",armEvidenceRef:"timer",createEvidenceRef:"receipt",
  armedAt:100,submittedAt:101,cleanupAt:4900,retryUntil:9000};
-const list=instances=>({success:true,total_instances:instances.length,instances_found:instances.length,instances});
+const list=instances=>({success:true,next_token:null,total_instances:instances.length,instances_found:instances.length,instances});
 function run(replies,readBinding=async()=>b) {
  const calls=[];
  const fn=vastCleanup({token:"x".repeat(32),accountRef:b.accountRef,clock,readBinding,
@@ -43,4 +43,23 @@ test("does not treat 200/404 as proof without successful complete inventory",asy
 test("absent is idempotent and not-yet-due makes no requests",async()=>{
  const a=run([[200,list([])]]);assert.equal((await a.fn()).state,"verified-absent");assert.equal(a.calls.length,1);
  const e=run([],async()=>({...b,cleanupAt:5001}));assert.equal((await e.fn()).state,"not-authorized");assert.equal(e.calls.length,0);
+});
+
+test("early completion must be re-authorized and checked across all inventory pages",async()=>{
+ const binding={...b,cleanupAt:8000,releaseAt:4900};
+ const other={id:937,label:null,start_date:213};
+ const page1={...list([other]),next_token:"page2",total_instances:2};
+ const page2={...list([row]),total_instances:2};
+ const ok=run([[200,page1],[200,page2],[200,{instances:row}],[200,{success:true}],[200,list([other])]],async()=>binding);
+ assert.equal((await ok.fn()).state,"verified-absent");
+ assert.equal(ok.calls.filter(x=>x[0]==="DELETE").length,1);
+ let reads=0;
+ const revoked=run([[200,list([row])],[200,{instances:row}]],async()=>++reads===1?binding:{...binding,releaseAt:undefined});
+ assert.equal((await revoked.fn()).state,"authorization-changed");
+ assert.equal(revoked.calls.length,2);
+ const drift=run([[200,page1],[200,{...list([other]),total_instances:2}]],async()=>binding);
+ assert.equal((await drift.fn()).state,"unverified-inventory");
+ assert.equal(drift.calls.length,2);
+ const missing=list([]);delete missing.next_token;
+ assert.equal((await run([[200,missing]],async()=>binding).fn()).state,"unverified-inventory");
 });
