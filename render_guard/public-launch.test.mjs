@@ -14,7 +14,9 @@ const valid={
  readKit:sas("sdmntprfake.oaiusercontent.com","input-apollo.zip","r"),
  writeMovie:sas("oaisdmntprfake.blob.core.windows.net","output-movie.mp4","w"),
  proofUpload:sas("oaisdmntprfake.blob.core.windows.net","output-proof.png","w"),
- proofShaEndpoint:verify,proofEndpointExpected:verify
+ proofShaEndpoint:verify,proofEndpointExpected:verify,
+ reportEndpoint:'https://render-status.example.com/final',reportEndpointExpected:'https://render-status.example.com/final',
+ proofReceipt:'p'.repeat(32),reportReceipt:'r'.repeat(32)
 };
 test("Vast request pins image, command and singular approved transfer objects",()=>{
  const {offerId,payload}=makeVastRequest(valid,now);
