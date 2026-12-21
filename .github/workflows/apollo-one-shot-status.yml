@@ -34,4 +34,5 @@ jobs:
           msg=(x.get("status_msg") or "").lower()
           hint=next((k for k in ["unauthorized","no such image","pulling","downloading","cuda","disk","container exited"] if k in msg),"none")
           print("EXACT_VAST_STATE",status if status in safe else "other",hint)
+          print("EXACT_VAST_IDENTITY_FIELDS",type(x.get("start_date")).__name__,x.get("start_date") if isinstance(x.get("start_date"),(int,float)) else "not-numeric",bool(x.get("label")),bool(x.get("machine_id")))
           PY
