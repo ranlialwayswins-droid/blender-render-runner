@@ -1,15 +1,13 @@
 name: Qualify and retain the Apollo runtime
 on:
-  push:
-    branches: ["safety/vast-render-guard-20261220"]
-    paths: [".github/workflows/apollo-private-image.yml"]
+  workflow_dispatch:
 permissions: {}
 concurrency:
   group: apollo-private-runtime
   cancel-in-progress: false
 jobs:
   image:
-    if: github.event.repository.private && github.event.head_commit.message == 'Qualify and retain the private Blender 4.3.2 image once'
+    if: github.event.repository.private && github.ref == 'refs/heads/safety/vast-render-guard-20261220'
     permissions:
       contents: read
       packages: write
