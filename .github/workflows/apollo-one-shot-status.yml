@@ -16,7 +16,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -I - <<'PY'
-          import json,os,urllib.request,urllib.error
+          import json,os,re,time,urllib.request,urllib.error,urllib.parse
           ident=67065789
           r=urllib.request.Request(f"https://console.vast.ai/api/v0/instances/{ident}",
               headers={"Authorization":"Bearer "+os.environ["VAST_API_KEY"],"Accept":"application/json"})
@@ -35,4 +35,47 @@ jobs:
           hint=next((k for k in ["unauthorized","no such image","pulling","downloading","cuda","disk","container exited"] if k in msg),"none")
           print("EXACT_VAST_STATE",status if status in safe else "other",hint)
           print("EXACT_VAST_IDENTITY_FIELDS",type(x.get("start_date")).__name__,x.get("start_date") if isinstance(x.get("start_date"),(int,float)) else "not-numeric",bool(x.get("label")),bool(x.get("machine_id")))
+          class Strict(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  return None
+          client=urllib.request.build_opener(Strict())
+          req=urllib.request.Request(f"https://console.vast.ai/api/v0/instances/request_logs/{ident}/",
+             data=b'{"tail":"70"}',method="PUT",headers={"Authorization":"Bearer "+os.environ["VAST_API_KEY"],
+                  "Accept":"application/json","Content-Type":"application/json"})
+          try:
+              with client.open(req,timeout=7) as q:
+                  u=json.loads(q.read(16384)).get("result_url") or ""
+          except urllib.error.HTTPError as e:
+              print("APOLLO_LOG_REQUEST_HTTP",e.code)
+              raise SystemExit(0)
+          v=urllib.parse.urlsplit(u)
+          if v.scheme!="https" or not v.hostname or v.username or v.password or v.port or not v.hostname.endswith(".amazonaws.com"):
+              print("APOLLO_LOG_DESTINATION_UNVERIFIED")
+              raise SystemExit(0)
+          for _ in range(7):
+              time.sleep(.6)
+              try:
+                  with client.open(u,timeout=5) as q:
+                      logs=q.read(280000).decode("utf8","replace")
+                  break
+              except urllib.error.HTTPError as e:
+                  if e.code not in (403,404):
+                      print("APOLLO_LOG_FETCH_HTTP",e.code)
+                      raise SystemExit(0)
+          else:
+              print("APOLLO_LOG_NOT_READY")
+              raise SystemExit(0)
+          marks=re.findall(r"APOLLO_STOP (input|proof-and-render|encode|upload|report)",logs)
+          for m in marks[-5:]:
+              print("APOLLO_RENDER_PHASE_FAILURE",m)
+          for line in logs.splitlines():
+              if line.startswith("{"):
+                  try:
+                      doc=json.loads(line)
+                  except ValueError:
+                      continue
+                  if doc.get("state")=="uploaded" and re.fullmatch(r"[0-9a-f]{64}",str(doc.get("sha256"))) and doc.get("frames")==120 and doc.get("fps")==24:
+                      print("APOLLO_RENDER_UPLOAD_RECEIPT", {k:doc.get(k) for k in ("sha256","bytes","frames","fps","render_seconds","worker_seconds")})
+          print("APOLLO_LOG_CLUES",len(marks), "python" if "traceback" in logs.lower() else "no-python-trace",
+              "optix-mentioned" if "optix" in logs.lower() else "no-optix-status")
           PY
