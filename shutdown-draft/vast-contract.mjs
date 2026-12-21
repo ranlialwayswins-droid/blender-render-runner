@@ -37,12 +37,13 @@ function active(b,now) {
     && typeof b.approvalRef==="string" && typeof b.armEvidenceRef==="string"
     && typeof b.createEvidenceRef==="string"
     && idOk(b.armedAt) && idOk(b.submittedAt) && idOk(b.cleanupAt) && idOk(b.retryUntil)
-    && b.armedAt < b.submittedAt && b.submittedAt < b.cleanupAt && now >= b.cleanupAt
+    && b.armedAt <= b.submittedAt && b.submittedAt < b.cleanupAt && (now >= b.cleanupAt ||
+      (idOk(b.releaseAt)&&b.releaseAt>=b.submittedAt&&now>=b.releaseAt))
     && now < b.retryUntil && b.retryUntil-b.cleanupAt <= 120000;
 }
 function matchesGrant(a,b) {
   return same(a,b) && ["accountRef","leaseKey","approvalRef","armEvidenceRef",
-    "createEvidenceRef","armedAt","submittedAt","cleanupAt","retryUntil"].every(k=>a[k]===b[k]);
+    "createEvidenceRef","armedAt","submittedAt","cleanupAt","retryUntil","releaseAt"].every(k=>a[k]===b[k]);
 }
 export function vastCleanup({token,accountRef,readBinding,request=fetch,clock=Date.now}) {
   if(!tokenOk(token)||typeof accountRef!=="string"||!accountRef||typeof readBinding!=="function")
@@ -58,15 +59,35 @@ export function vastCleanup({token,accountRef,readBinding,request=fetch,clock=Da
     } catch { return null; }
   }
   async function inventory(b) {
-    const r=await call(paths.list,"GET",b.retryUntil);
-    const j=r?.body;
-    if(r?.status!==200||j?.success!==true||!Array.isArray(j.instances)||j.next_token
-       ||!Number.isSafeInteger(j.total_instances)||j.total_instances!==j.instances.length
-       ||j.instances_found!==j.instances.length) return null;
-    if(j.instances.some(v=>!idOk(v?.id)||typeof v?.label!=="string"))return null;
-    const found=j.instances.filter(v=>v.id===b.id||v.label===b.label);
-    if(!found.length)return "absent";
-    return found.length===1&&same(clean(found[0]),b)?"present":"mismatch";
+    // Request just identity columns, consume every page. Missing cursors,
+    // repeated IDs and a moving total forbid an absence claim.
+    const ids=new Set(), tokens=new Set(), found=[];
+    let total=null,cursor;
+    for(let page=0;page<100;page++){
+      const params=new URLSearchParams({limit:"25",select_cols:'["id","label","start_date"]'});
+      if(cursor)params.set("after_token",cursor);
+      const r=await call(paths.list+"?"+params,"GET",b.retryUntil), j=r?.body;
+      if(r?.status!==200||j?.success!==true||!Array.isArray(j.instances)||
+        !Number.isSafeInteger(j.total_instances)||j.total_instances<0||j.instances_found!==j.instances.length||
+        j.instances_found>25||!("next_token" in j))return null;
+      total??=j.total_instances;
+      if(total!==j.total_instances)return null;
+      for(const v of j.instances){
+        if(!idOk(v?.id)||ids.has(v.id)||!(typeof v.label==="string"||v.label===null))return null;
+        ids.add(v.id);
+        if(v.id===b.id||v.label===b.label)found.push(v);
+      }
+      cursor=j.next_token;
+      if(cursor===null){
+        if(ids.size!==total)return null;
+        if(!found.length)return "absent";
+        return found.length===1&&same(clean(found[0]),b)?"present":"mismatch";
+      }
+      if(!j.instances_found||ids.size>=total||typeof cursor!=="string"||!cursor||
+          cursor.length>4096||tokens.has(cursor))return null;
+      tokens.add(cursor);
+    }
+    return null;
   }
   return async function cleanupExactLease() {
     try {
