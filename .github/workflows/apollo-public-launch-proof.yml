@@ -1,0 +1,65 @@
+name: Qualify Apollo launch command without renting
+on:
+  push:
+    branches: ['dot/blender-runtime-software-only']
+    paths: ['.github/workflows/apollo-public-launch-proof.yml']
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Fetch the pinned software image anonymously
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          docker pull --platform linux/amd64 ghcr.io/ranlialwayswins-droid/blender-runtime-4-3-2@sha256:4f2ef5562fd78a7d45dc3a4e6eb50113411d353e7f1997f8d58a6061c64e27b6
+          rm -rf "$DOCKER_CONFIG"
+      - name: Execute full-argv Python-to-Blender launch, render, encode and decode
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe="$(mktemp -d)"
+          cat > "$probe/launch.py" <<'PY'
+          import json
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          from fractions import Fraction
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              project = root / "probe.blend"
+              png = root / "probe.png"
+              mp4 = root / "probe.mp4"
+              head = ["/opt/blender/blender", "-b", "--factory-startup", "--disable-autoexec"]
+              make = "import bpy; assert bpy.app.version==(4,3,2); bpy.ops.wm.save_as_mainfile(filepath=" + repr(str(project)) + ")"
+              subprocess.run(head + ["--python-exit-code", "1", "--python-expr", make], check=True, timeout=30)
+              render = """import bpy, sys
+          s=bpy.context.scene
+          assert bpy.app.version==(4,3,2) and s.camera
+          s.render.engine='CYCLES'
+          s.cycles.samples=1
+          s.render.resolution_x=64
+          s.render.resolution_y=64
+          s.render.resolution_percentage=100
+          s.render.image_settings.file_format='PNG'
+          s.render.filepath=sys.argv[sys.argv.index('--')+1]
+          assert bpy.ops.render.render(write_still=True)=={'FINISHED'}"""
+              subprocess.run(head + [str(project), "--python-exit-code", "1", "--python-expr", render, "--", str(png)], check=True, timeout=90)
+              subprocess.run(["ffmpeg","-nostdin","-loglevel","error","-framerate","24","-loop","1","-i",str(png),"-frames:v","120","-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart",str(mp4)], check=True, timeout=30)
+              result = json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_streams","-show_format","-of","json",str(mp4)], timeout=30))
+              stream=result["streams"][0]
+              assert (stream["width"],stream["height"],int(stream["nb_read_frames"]))==(64,64,120)
+              assert Fraction(stream["avg_frame_rate"])==24 and float(result["format"]["duration"])==5
+              subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-i",str(mp4),"-f","null","-"],check=True,timeout=30)
+              print("PUBLIC_APOLLO_ARGV_AND_ENCODE_PROOF_OK")
+          PY
+          chmod a+rx "$probe"
+          chmod a+r "$probe/launch.py"
+          docker run --rm --network none --pull never --platform linux/amd64 \
+            --mount "type=bind,source=$probe,target=/input,readonly" \
+            ghcr.io/ranlialwayswins-droid/blender-runtime-4-3-2@sha256:4f2ef5562fd78a7d45dc3a4e6eb50113411d353e7f1997f8d58a6061c64e27b6 \
+            /usr/bin/python3 -I -B /input/launch.py | tee /tmp/apollo-public-probe.log
+          grep -Fx PUBLIC_APOLLO_ARGV_AND_ENCODE_PROOF_OK /tmp/apollo-public-probe.log
